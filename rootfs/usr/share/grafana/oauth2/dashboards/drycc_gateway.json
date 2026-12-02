@@ -99,7 +99,7 @@
             "uid": "$datasource"
           },
           "editorMode": "builder",
-          "expr": "sum(envoy_server_live)",
+          "expr": "sum(envoy_server_live{namespace=~\"$app\"})",
           "format": "time_series",
           "interval": "",
           "intervalFactor": 1,
@@ -472,10 +472,10 @@
             "uid": "$datasource"
           },
           "editorMode": "code",
-          "expr": "sum(rate(envoy_http_downstream_rq_total[5m]))",
+          "expr": "sum by (namespace) (rate(envoy_http_downstream_rq_total{namespace=~\"$app\"}[5m]))",
           "format": "time_series",
           "intervalFactor": 2,
-          "legendFormat": "Envoy HTTP Downstream Rq total",
+          "legendFormat": "{{namespace}}",
           "range": true,
           "refId": "A"
         }
@@ -692,10 +692,10 @@
             "uid": "$datasource"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(0.9, sum by(le) (rate(envoy_http_downstream_rq_time_bucket[5m])))",
+          "expr": "histogram_quantile(0.9, sum by (le, namespace) (rate(envoy_http_downstream_rq_time_bucket{namespace=~\"$app\"}[5m])))",
           "format": "time_series",
           "intervalFactor": 1,
-          "legendFormat": "{{service}} 90%",
+          "legendFormat": "{{namespace}} P90",
           "range": true,
           "refId": "A"
         },
@@ -704,11 +704,11 @@
             "uid": "$datasource"
           },
           "editorMode": "builder",
-          "expr": "histogram_quantile(0.5, sum by(le) (rate(envoy_http_downstream_rq_time_bucket[5m])))",
+          "expr": "histogram_quantile(0.5, sum by (le, namespace) (rate(envoy_http_downstream_rq_time_bucket{namespace=~\"$app\"}[5m])))",
           "format": "time_series",
           "hide": false,
           "intervalFactor": 1,
-          "legendFormat": "{{service}} 50% ",
+          "legendFormat": "{{namespace}} P50",
           "range": true,
           "refId": "B"
         },
@@ -717,10 +717,10 @@
             "uid": "$datasource"
           },
           "editorMode": "builder",
-          "expr": "histogram_quantile(0.99, sum by(le) (rate(envoy_http_downstream_rq_time_bucket[5m])))",
+          "expr": "histogram_quantile(0.99, sum by (le, namespace) (rate(envoy_http_downstream_rq_time_bucket{namespace=~\"$app\"}[5m])))",
           "format": "time_series",
           "intervalFactor": 1,
-          "legendFormat": "{{service}} 99%",
+          "legendFormat": "{{namespace}} P99",
           "range": true,
           "refId": "C"
         }
@@ -1004,7 +1004,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "Bps"
         },
         "overrides": []
       },
@@ -1100,7 +1101,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "Bps"
         },
         "overrides": []
       },
@@ -1727,7 +1729,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "Bps"
         },
         "overrides": []
       },
@@ -1819,7 +1822,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "Bps"
         },
         "overrides": []
       },
@@ -1997,12 +2001,12 @@
           },
           "editorMode": "builder",
           "exemplar": false,
-          "expr": "sum(rate(envoy_cluster_upstream_rq_xx{envoy_response_code_class=~\"2\"}[5m]))",
+          "expr": "sum by (namespace) (rate(envoy_cluster_upstream_rq_xx{namespace=~\"$app\", envoy_response_code_class=~\"2\"}[5m]))",
           "format": "time_series",
           "instant": false,
           "interval": "",
           "intervalFactor": 2,
-          "legendFormat": "Value",
+          "legendFormat": "{{namespace}}",
           "range": true,
           "refId": "A"
         }
@@ -2120,10 +2124,10 @@
             "uid": "$datasource"
           },
           "editorMode": "builder",
-          "expr": "sum(rate(envoy_cluster_upstream_rq_xx{envoy_response_code_class=~\"3\"}[5m]))",
+          "expr": "sum by (namespace) (rate(envoy_cluster_upstream_rq_xx{namespace=~\"$app\", envoy_response_code_class=~\"3\"}[5m]))",
           "format": "time_series",
           "intervalFactor": 2,
-          "legendFormat": "value",
+          "legendFormat": "{{namespace}}",
           "range": true,
           "refId": "A"
         }
@@ -2241,10 +2245,10 @@
             "uid": "$datasource"
           },
           "editorMode": "code",
-          "expr": "sum(rate(envoy_cluster_upstream_rq_xx{envoy_response_code_class=\"4\"}[5m]))",
+          "expr": "sum by (namespace) (rate(envoy_cluster_upstream_rq_xx{namespace=~\"$app\", envoy_response_code_class=\"4\"}[5m]))",
           "format": "time_series",
           "intervalFactor": 2,
-          "legendFormat": "Value",
+          "legendFormat": "{{namespace}}",
           "range": true,
           "refId": "A"
         }
@@ -2362,10 +2366,10 @@
             "uid": "$datasource"
           },
           "editorMode": "code",
-          "expr": "sum(rate(envoy_cluster_upstream_rq_xx{envoy_response_code_class=\"5\"}[5m]))",
+          "expr": "sum by (namespace) (rate(envoy_cluster_upstream_rq_xx{namespace=~\"$app\", envoy_response_code_class=\"5\"}[5m]))",
           "format": "time_series",
           "intervalFactor": 2,
-          "legendFormat": "Value",
+          "legendFormat": "{{namespace}}",
           "range": true,
           "refId": "A"
         }

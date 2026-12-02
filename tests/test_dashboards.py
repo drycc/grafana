@@ -24,13 +24,22 @@ class DashboardTests(unittest.TestCase):
                     yield panel, target
 
     def test_gateway_queries_honor_namespace_selection(self):
+        metric_pattern = re.compile(r"\b(envoy_[a-zA-Z0-9_:]+)(\{[^}]*\})?")
+        label_list_pattern = re.compile(r"\b(?:by|without)\s*\([^)]*\)")
+
         for panel, target in self.gateway_queries():
             with self.subTest(panel=panel["title"], ref_id=target["refId"]):
-                self.assertIn(
-                    'namespace=~"$app"',
-                    target["expr"],
-                    "query must honor the selected namespace(s)",
-                )
+                expression = label_list_pattern.sub("", target["expr"])
+                metrics = list(metric_pattern.finditer(expression))
+                self.assertTrue(metrics, "query must reference at least one Envoy metric")
+
+                for metric in metrics:
+                    with self.subTest(metric=metric.group(1)):
+                        self.assertIn(
+                            'namespace=~"$app"',
+                            metric.group(2) or "",
+                            "every metric selector must honor the selected namespace(s)",
+                        )
 
     def test_downstream_latency_preserves_namespace(self):
         panel = next(

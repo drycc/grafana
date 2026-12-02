@@ -28,10 +28,13 @@ podman-buildx:
 clean: check-podman
 	podman rmi $(IMAGE)
 	
-test: test-style
+test: test-dashboards test-style
+
+test-dashboards:
+	${TEST_ENV_PREFIX} python3 -m unittest discover -s tests -p 'test_*.py' -v
 
 test-style:
 	${TEST_ENV_PREFIX} flake8 --show-source --max-line-length=100 $(SHELL_SCRIPTS)
 
-.PHONY: build push podman-build clean upgrade deploy test test-style
+.PHONY: build push podman-build clean upgrade deploy test test-dashboards test-style
 

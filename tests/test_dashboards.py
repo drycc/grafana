@@ -52,6 +52,33 @@ class DashboardTests(unittest.TestCase):
                 }
                 self.assertEqual({"le", "namespace"}, labels)
 
+    def test_dashboard_json_files_are_valid(self):
+        paths = sorted(DASHBOARDS_DIR.glob("*.json"))
+        self.assertTrue(paths, "no dashboard JSON files found")
+
+        for path in paths:
+            with self.subTest(path=path.name):
+                with path.open(encoding="utf-8") as dashboard_file:
+                    json.load(dashboard_file)
+
+    def test_byte_rate_panels_use_bytes_per_second(self):
+        expected_titles = {
+            "TCP Downstream Bytes Rx/second",
+            "TCP Downstream Bytes Tx/Second",
+            "Upstream Bytes Rx/Second",
+            "Upstream Bytes Tx/Second",
+        }
+        panels = [
+            panel
+            for panel in self.gateway["panels"]
+            if panel["title"] in expected_titles
+        ]
+        self.assertEqual(expected_titles, {panel["title"] for panel in panels})
+
+        for panel in panels:
+            with self.subTest(panel=panel["title"]):
+                self.assertEqual("Bps", panel["fieldConfig"]["defaults"].get("unit"))
+
 
 if __name__ == "__main__":
     unittest.main()

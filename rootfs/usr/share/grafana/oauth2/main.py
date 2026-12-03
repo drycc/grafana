@@ -60,7 +60,7 @@ oauth.register(
     name='oidc',
     client_id=args.client_id,
     client_secret=args.client_secret,
-    client_kwargs={'scope': 'openid profile email'},
+    client_kwargs={'scope': 'openid profile email', 'code_challenge_method': 'S256'},
     server_metadata_url=args.oidc_issuer_url + "/.well-known/openid-configuration",
 )
 app.add_middleware(

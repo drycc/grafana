@@ -13,13 +13,18 @@ env:
 - name: DRYCC_VALKEY_URL
   value: "{{ .Values.valkeyUrl }}"
 {{- else if .Values.valkey.enabled }}
+- name: DRYCC_VALKEY_USERNAME
+  valueFrom:
+    secretKeyRef:
+      name: valkey-creds
+      key: username
 - name: DRYCC_VALKEY_PASSWORD
   valueFrom:
     secretKeyRef:
       name: valkey-creds
       key: password
 - name: DRYCC_VALKEY_URL
-  value: "redis://:$(DRYCC_VALKEY_PASSWORD)@drycc-valkey:16379/2"
+  value: "redis://$(DRYCC_VALKEY_USERNAME):$(DRYCC_VALKEY_PASSWORD)@drycc-valkey:16379/2"
 {{- end }}
 - name: "DRYCC_CONTROLLER_URL"
   value: http://drycc-controller-api

@@ -23,7 +23,7 @@ There are a few key environment variables you should be aware of when interactin
 
 * `BUILD_TAG` - The tag provided to the podman image when it is built (defaults to the git-sha)
 * `SHORT_NAME` - The name of the image (defaults to `grafana`)
-* `DRYCC_REGISTRY` - This is the registry you are using (default `registry.drycc.cc`)
+* `DRYCC_REGISTRY` - This is the registry you are using (defaults to the injected `DEV_REGISTRY`)
 * `IMAGE_PREFIX` - This is the account for the registry you are using (default `drycc`)
 
 ### Make targets

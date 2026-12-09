@@ -19,11 +19,11 @@ push: podman-push
 deploy: check-kubectl podman-build podman-push install
 
 podman-build:
-	podman build --build-arg CODENAME=${CODENAME} -t ${IMAGE} rootfs
+	podman build --build-arg CODENAME=${CODENAME} --build-arg DEV_REGISTRY=${DEV_REGISTRY} -t ${IMAGE} rootfs
 	podman tag ${IMAGE} ${MUTABLE_IMAGE}
 
 podman-buildx:
-	podman buildx build --build-arg CODENAME=${CODENAME} --platform ${PLATFORM} -t ${IMAGE} rootfs --push
+	podman buildx build --build-arg CODENAME=${CODENAME} --build-arg DEV_REGISTRY=${DEV_REGISTRY} --platform ${PLATFORM} -t ${IMAGE} rootfs --push
 
 clean: check-podman
 	podman rmi $(IMAGE)

@@ -21,6 +21,10 @@ spec:
             component: token-refresher
         spec:
           restartPolicy: OnFailure
+          {{- if eq .Values.global.certificateIssuer "selfSigned" }}
+          initContainers:
+          {{- include "grafana.caInitContainer" . | indent 10 }}
+          {{- end }}
           containers:
           - name: token-refresher
             image: {{ .Values.imageRegistry }}/{{ .Values.imageOrg }}/grafana:{{ .Values.imageTag }}
@@ -32,3 +36,11 @@ spec:
             - |
               python3 /usr/share/grafana/oauth2/credentials.py
             {{- include "grafana.envs" . | indent 12 }}
+            {{- if eq .Values.global.certificateIssuer "selfSigned" }}
+            volumeMounts:
+            {{- include "grafana.caVolumeMounts" . | indent 12 }}
+            {{- end }}
+          {{- if eq .Values.global.certificateIssuer "selfSigned" }}
+          volumes:
+          {{- include "grafana.caVolumes" . | indent 10 }}
+          {{- end }}

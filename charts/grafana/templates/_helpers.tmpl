@@ -34,11 +34,7 @@ env:
   value: "$(DRYCC_CONTROLLER_URL)/v2/prometheus/drycc"
 {{- if .Values.passport.enabled}}
 - name: "DRYCC_PASSPORT_URL"
-{{- if .Values.global.certManagerEnabled }}
   value: https://drycc-passport.{{ .Values.global.platformDomain }}
-{{- else }}
-  value: http://drycc-passport.{{ .Values.global.platformDomain }}
-{{- end }}
 - name: DRYCC_PASSPORT_KEY
   valueFrom:
     secretKeyRef:
@@ -94,11 +90,11 @@ env:
       name: grafana-creds
       key: admin-password
 - name: "GF_SERVER_ROOT_URL"
-{{- if .Values.global.certManagerEnabled }}
   value: https://drycc-grafana.{{ .Values.global.platformDomain }}
-{{- else }}
-  value: http://drycc-grafana.{{ .Values.global.platformDomain }}
-{{- end}}
+{{- if eq .Values.global.certificateIssuer "selfSigned" }}
+- name: SSL_CERT_FILE
+  value: /ca-bundle/drycc-ca.crt
+{{- end }}
 - name: GF_UNIFIED_ALERTING_HA_PEERS
   value: "drycc-grafana:9094"
 - name: GF_UNIFIED_ALERTING_HA_ADVERTISE_ADDRESS
@@ -106,5 +102,48 @@ env:
 {{- range $key, $value := .Values.environment }}
 - name: {{ $key }}
   value: {{ $value | quote }}
+{{- end }}
+{{- end }}
+
+{{/*
+Self-signed platform TLS: Grafana (Go) and its OAuth2 proxy (Python/httpx) call
+Passport's external hostname, so they must trust the platform certificate. The
+bundle merges the image's public CA store with the platform certificate because
+SSL_CERT_FILE selects the file the runtime loads. ACME certificates are
+publicly trusted, so nothing is injected in that mode.
+*/}}
+{{- define "grafana.caInitContainer" }}
+{{- if eq .Values.global.certificateIssuer "selfSigned" }}
+- name: drycc-grafana-ca-bundle
+  image: {{ .Values.imageRegistry }}/{{ .Values.imageOrg }}/grafana:{{ .Values.imageTag }}
+  imagePullPolicy: {{ .Values.imagePullPolicy }}
+  command:
+  - sh
+  - -c
+  - cat /etc/ssl/certs/ca-certificates.crt /certs/tls.crt > /ca-bundle/drycc-ca.crt
+  volumeMounts:
+  - name: drycc-tls
+    mountPath: /certs
+    readOnly: true
+  - name: ca-bundle
+    mountPath: /ca-bundle
+{{- end }}
+{{- end }}
+
+{{- define "grafana.caVolumeMounts" }}
+{{- if eq .Values.global.certificateIssuer "selfSigned" }}
+- name: ca-bundle
+  mountPath: /ca-bundle
+  readOnly: true
+{{- end }}
+{{- end }}
+
+{{- define "grafana.caVolumes" }}
+{{- if eq .Values.global.certificateIssuer "selfSigned" }}
+- name: drycc-tls
+  secret:
+    secretName: drycc-tls
+- name: ca-bundle
+  emptyDir: {}
 {{- end }}
 {{- end }}

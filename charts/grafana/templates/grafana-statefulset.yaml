@@ -28,6 +28,7 @@ spec:
         runAsGroup: 1001
         runAsUser: 1001
       initContainers:
+      {{- include "grafana.caInitContainer" . | indent 6 }}
       - name: drycc-grafana-init
         image: {{.Values.imageRegistry}}/{{.Values.imageOrg}}/python-dev:latest
         imagePullPolicy: {{.Values.imagePullPolicy}}
@@ -70,6 +71,7 @@ spec:
           subPath: grafana.ini
           readOnly: true
           mountPath: /usr/share/grafana/grafana.ini
+        {{- include "grafana.caVolumeMounts" . | indent 8 }}
       containers:
       - name: drycc-grafana
         image: {{.Values.imageRegistry}}/{{.Values.imageOrg}}/grafana:{{.Values.imageTag}}
@@ -138,6 +140,7 @@ spec:
           subPath: grafana.ini
           readOnly: true
           mountPath: /usr/share/grafana/grafana.ini
+        {{- include "grafana.caVolumeMounts" . | indent 8 }}
       - name: drycc-grafana-oauth2
         image: {{.Values.imageRegistry}}/{{.Values.imageOrg}}/grafana:{{.Values.imageTag}}
         imagePullPolicy: {{.Values.imagePullPolicy}}
@@ -210,6 +213,10 @@ spec:
           failureThreshold: 6
           successThreshold: 1
         {{- end }}
+        {{- if eq .Values.global.certificateIssuer "selfSigned" }}
+        volumeMounts:
+        {{- include "grafana.caVolumeMounts" . | indent 8 }}
+        {{- end }}
       - name: drycc-grafana-proxy
         image: {{.Values.imageRegistry}}/{{.Values.imageOrg}}/grafana:{{.Values.imageTag}}
         imagePullPolicy: {{.Values.imagePullPolicy}}
@@ -276,10 +283,12 @@ spec:
           subPath: Caddyfile
           readOnly: true
           mountPath: /usr/share/grafana/Caddyfile
+        {{- include "grafana.caVolumeMounts" . | indent 8 }}
       volumes:
       - name: grafana-config
         configMap:
           name: grafana-config
+      {{- include "grafana.caVolumes" . | indent 6 }}
   {{- if .Values.persistence.enabled }}
   volumeClaimTemplates:
   - metadata:
